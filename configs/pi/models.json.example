@@ -1,0 +1,38 @@
+{
+  "providers": {
+    "NTNU IDUN HPC": {
+      "baseUrl": "https://llm.hpc.ntnu.no/",
+      "api": "openai-completions",
+      "provider": "litellm",
+      "apiKey": "REPLACE_WITH_NTNU_IDUN_API_KEY",
+      "models": [
+        {
+          "id": "zai-org/GLM-5.3-Flash",
+          "contextWindow": 699050,
+          "maxTokens": 349525,
+          "input": [
+            "text",
+            "image"
+          ]
+        },
+        {
+          "id": "Inferact/GLM-5.3-NVFP4",
+          "contextWindow": 600000,
+          "maxTokens": 200000,
+          "input": [
+            "text"
+          ]
+        },
+        {
+          "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+          "contextWindow": 699050,
+          "maxTokens": 349525,
+          "input": [
+            "text",
+            "image"
+          ]
+        }
+      ]
+    }
+  }
+}

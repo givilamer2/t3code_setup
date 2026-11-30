@@ -1,0 +1,3 @@
+vpn-slice==0.16.1
+requests==2.34.2
+websockets==17.4

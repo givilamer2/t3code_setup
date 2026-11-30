@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "computer-use": true,
+    "browser-use": true
+  },
+  "storeTokenPlaintext": true
+}

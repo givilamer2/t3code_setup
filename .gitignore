@@ -1,0 +1,10 @@
+# Secrets & runtime state (never commit)
+configs/pi/models.json
+*.key
+*.pem
+id_ed25519
+hosts.yml
+browser-profile/
+.env
+*.log
+__pycache__/

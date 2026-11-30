@@ -1,0 +1,6 @@
+{
+  "model": "Claude Sonnet 5.5 (High)",
+  "orchestrator": {
+    "planner": "Claude Opus 5.5 (High)"
+  }
+}

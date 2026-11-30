@@ -1,0 +1,41 @@
+{
+  "favorites": [
+    {
+      "provider": "pi",
+      "model": "NTNU IDUN HPC/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    }
+  ],
+  "projectSettingsFolded": true,
+  "idleCompaction": "onReturn",
+  "providerInstances": {
+    "antigravity": {
+      "driver": "antigravity",
+      "enabled": true
+    },
+    "codex": {
+      "driver": "codex",
+      "enabled": false,
+      "config": {
+        "setupMode": "managed"
+      }
+    },
+    "acpRegistry_github_copilot": {
+      "driver": "acpRegistry",
+      "displayName": "GitHub Copilot",
+      "enabled": true,
+      "config": {
+        "agentId": "github-copilot-cli",
+        "distribution": "auto",
+        "registryIconUrl": "https://cdn.agentclientprotocol.com/registry/v1/latest/github-copilot-cli.svg"
+      }
+    },
+    "pi": {
+      "driver": "pi",
+      "enabled": true
+    },
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "enabled": false
+    }
+  }
+}
