@@ -45,18 +45,23 @@ change T3 settings.
 
 | Area | Source |
 | --- | --- |
-| Ring projects | `t3_project_list`, one node per project |
+| Ring projects | `t3_project_list`, project nodes (up to the free cluster slots) |
 | Ring threads | `t3_thread_list`, real title/status/progress satellites |
 | Centre | The live environment label and total thread count |
 | Status ring | Real running / waiting / done / failed / project / thread counts |
 | Left column | Real project and thread rows with status and progress |
+| Activity heatmap | Real project/thread load over the last 30 seconds |
 | Live feed | The most recently updated real T3 threads |
+| Pulse sparkline | Live signal rate over the last 60 seconds |
+| Crawler | The patrol probe scans real clusters; scan, thread, running, and needs-you counts |
 | Needs you | Pending requests and waiting threads (crawler row) |
 | Hover/tap detail | Real title, status, project, linked nodes, and progress |
 
 The original upstream **NEURAL RING** (WebGL / three.js) is kept and patched
 rather than replaced. Its simulated task engine is disabled; a read-only
-adapter feeds it `GET /api/snapshot` every 6 seconds. One-finger drag orbits,
+adapter feeds it `GET /api/snapshot` every 6 seconds. The right column keeps
+the original activity heatmap, feed, crawler panel, and pulse sparkline; their
+values come from live project/thread load and signal flow. One-finger drag orbits,
 pinch or the `+`/`−` buttons zoom, the mouse wheel zooms on desktop, and the
 NEXT button switches pages. All labels and statuses are English.
 
@@ -71,6 +76,7 @@ NEXT button switches pages. All labels and statuses are English.
 | Data refresh | `GET /api/snapshot` every ~6 seconds |
 | Controls | One-finger drag to pan, two-finger pinch to zoom and twist to rotate, `+` / `−` to zoom, NEXT to change pages |
 | Worker tap | Opens the HQ staff info card; it does not move the camera. The office staff are scene characters, not T3 threads. |
+| Room tap | Department rooms are decorative: no selection, camera move, or navigation. The automatic tour still visits departments and animates normally. |
 
 HQ keeps the original office scene and hides the demo HUD, labels, task modals,
 and sample numbers. A compact English overlay supplies the live T3 data. The

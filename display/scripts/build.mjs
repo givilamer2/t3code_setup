@@ -199,6 +199,23 @@ export async function build({ vendor = VENDOR, template = TEMPLATE, script = SCR
   html = replaceOnce(html, 'DRG.zoom = clamp(DRG.zoom * Math.exp(e.deltaY * 0.0012), 0.35, 1.8);', 'DRG.zoom = clamp(DRG.zoom * Math.exp(e.deltaY * 0.0012), 0.20, 1.8);', 'hq zoom range');
 
   html = replaceOnce(html,
+    '  startFly(pk === "ov" || k === "ov" ? 0 : 0.3);',
+    '  if (k === "dp" && !fromTour) snapCam(); else startFly(pk === "ov" || k === "ov" ? 0 : 0.3);',
+    'hq instant room view');
+
+  // Department rooms are decorative in this board: no hover cursor, no pick,
+  // no navigation. People, Chief, and the special rooms keep their behavior.
+  html = replaceOnce(html,
+    '  DEPTS.forEach(function (D, k) { var R = D.R, r = rectOf(boxPts(R.x0, R.x1, 0, 0.9, R.z0, R.z1)); if (r && px > r[0] && px < r[2] && py > r[1] && py < r[3] && (!best || r[4] < best.dd)) best = { d: k, dd: r[4] }; });\n  if (best) return best;',
+    '  var deptRoom = false;\n  DEPTS.forEach(function (D) { var R = D.R, r = rectOf(boxPts(R.x0, R.x1, 0, 0.9, R.z0, R.z1)); if (r && px > r[0] && px < r[2] && py > r[1] && py < r[3]) deptRoom = true; });\n  if (deptRoom) return null;',
+    'hq department rooms are not pickable');
+
+  html = replaceOnce(html,
+    'function onPick(pk) { if (!pk) return; if (view === 1) view = 0; if (pk.p) personAct(pk.p); else if (pk.chief) openTask(); else if (pk.d !== undefined) goView("dp", pk.d); else if (pk.r !== undefined) roomAct(pk.r); syncButtons(); }',
+    'function onPick(pk) { if (!pk) return; if (view === 1) view = 0; if (pk.p) personAct(pk.p); else if (pk.chief) openTask(); else if (pk.r !== undefined) roomAct(pk.r); syncButtons(); }',
+    'hq no department room tap');
+
+  html = replaceOnce(html,
     'function personAct(p) {\n  if (p.isChief) { openTask(); return; }\n  if (p.d === HRD) { openHR(); return; }\n  goView("ps", p);\n}',
     'function personAct(p) {\n  var D = p.isChief ? null : DEPTS[p.d];\n  var status = p.cur ? (p.cur.st === "rev" ? "REVIEW" : p.cur.st === "work" ? "WORKING" : String(p.cur.st || "ACTIVE").toUpperCase()) : (p.mode === "walk" ? "WALKING" : p.mode === "stand" ? "STANDING" : "IDLE");\n  var current = p.cur && p.cur.P ? p.cur.P.zh : (p.task === "deliver" ? "DELIVERING A FILE" : p.task === "home" ? "RETURNING TO DESK" : p.task === "lounge" ? "AT THE LOUNGE" : p.task ? String(p.task).toUpperCase() : "NO ACTIVE TASK");\n  try {\n    host.dispatchEvent(new CustomEvent("hq-worker", {bubbles: true, composed: true, detail: {\n      name: p.n, role: p.role, dept: p.isChief ? "CHIEF OFFICE" : (D ? D.en : "HQ"),\n      ai: !!p.ai, chief: !!p.isChief, head: !!p.head, status: status, current: current,\n      skills: (p.skills || []).join(" · ")\n    }}));\n  } catch (e) {}\n}',
     'hq worker card');

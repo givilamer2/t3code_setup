@@ -54,6 +54,8 @@ let liveWaiting = 0;
 let liveNeeds = 0;
 let liveDone = 0;
 let livePulseAcc = 0;
+let liveScans = 0;
+let liveHeatSeeded = false;
 
 function liveTokenHeaders() {
   const headers = {accept: 'application/json'};
@@ -92,12 +94,46 @@ function liveClearAgents() {
   }
 }
 
+/* Heatmap rows are the 12 worker slots: real project/thread load, not tokens. */
+function liveHeatLoad(slot) {
+  if (slot < 1 || slot > 12) return 0;
+  const thread = liveThreads.get(slot);
+  if (thread) {
+    if ((thread.pendingRequestCount || 0) > 0) return 1.3;
+    if (thread.status === 'waiting') return 1.05;
+    if (thread.status === 'running') return .9;
+    if (['queued', 'starting', 'preparing'].includes(thread.status)) return .55;
+    return .08;
+  }
+  const a = AG[slot];
+  return a.cur ? clamp(a.prog || .35, .18, 1) : 0;
+}
+
+function liveSeedHeat() {
+  heat.forEach((row, r) => {
+    const load = liveHeatLoad(r + 1);
+    for (let c = 0; c < HEATN; c++) row[c] = load * (.22 + .78 * c / Math.max(1, HEATN - 1));
+  });
+  heatCur.fill(0);
+  heatAcc = 0;
+  rateBins.fill(0);
+  rateCur = 0;
+  rateAcc = 0;
+  liveHeatSeeded = true;
+}
+
 function liveApply(snapshot) {
   liveData = snapshot;
-  const projects = (snapshot.projects || []).slice(0, 3);
   const threads = (snapshot.threads || []).slice().sort((a, b) =>
     liveRank(a) - liveRank(b) || (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
+  // Fill the ring: projects become anchors, threads take the remaining nodes.
+  // When there are few threads, show more projects instead of leaving grey slots.
+  const projectSlots = Math.min((snapshot.projects || []).length, Math.max(3, 12 - Math.min(12, threads.length)));
+  const projects = (snapshot.projects || []).slice()
+    .sort((a, b) => (b.activeCount || 0) - (a.activeCount || 0) || (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0))
+    .slice(0, projectSlots);
   const totals = snapshot.totals || {};
+  const totalProjects = totals.projects || (snapshot.projects || []).length;
   const projectName = id => (snapshot.projects || []).find(p => p.id === id)?.title || 'T3';
 
   tasks.length = 0;
@@ -117,7 +153,7 @@ function liveApply(snapshot) {
     ['WAITING', totals.waiting || 0, '#ffb547'],
     ['DONE', liveDone, '#45e6f5'],
     ['FAILED', liveFailed, '#ff4d5e'],
-    ['PROJECTS', projects.length, '#a774ff'],
+    ['PROJECTS', totalProjects, '#a774ff'],
     ['THREADS', totals.threads || 0, '#3b7cff']
   ];
   chRows.forEach(([label, count, color], j) => { CH[j].en = label; CH[j].zh = ''; CH[j].col = color; chanN[j] = count; chanFlash[j] = 0; });
@@ -165,6 +201,14 @@ function liveApply(snapshot) {
   liveRow(13, 'NEED', 'NEEDS YOU', `${liveNeeds} pending · ${liveWaiting} waiting`, '#ffb547', 'WATCH');
   Object.assign(AG[13], {cur: null, inbox: [], prog: 0, outs: liveNeeds});
 
+  // Keep the patrol probe moving over real, busy clusters.
+  const patrol = [...liveThreads.keys()].find(slot => {
+    const thread = liveThreads.get(slot);
+    return thread && ['running', 'waiting', 'queued', 'starting', 'preparing'].includes(thread.status);
+  });
+  crawl.target = patrol || (liveProjects.size ? [...liveProjects.values()][0] : 3);
+  if (!liveHeatSeeded) liveSeedHeat();
+
   const recent = threads.slice().sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
   for (const thread of recent.slice(0, 12)) {
     const inRing = liveSlots.has(thread.threadId);
@@ -197,7 +241,7 @@ function liveApply(snapshot) {
   failN = threads.filter(t => t.status === 'failed').length;
   tokDay = totals.threads || 0;
   livePulseAcc = 1.3;
-  $('#ltMeta').textContent = `${projects.length} projects · ${totals.threads || 0} threads`;
+  $('#ltMeta').textContent = `${totalProjects > projects.length ? `${projects.length}/${totalProjects}` : projects.length} projects · ${totals.threads || 0} threads`;
   needsT = 1.2;
   drawRing();
   drawTape();
@@ -230,15 +274,30 @@ renderBottom = function () {
   $('#bFps').innerHTML = glOK ? `${fps}<small>fps</small>` : '—';
   $('#bFpsS').innerHTML = glOK ? `${MODES[modeI].zh} · DPR <b>${pr.toFixed(2)}</b>` : 'WEBGL OFF';
   $('#feedMeta').textContent = `${fmt(t.threads || 0)} threads · ${fmt(t.running || 0)} running`;
+  $('#cwP').textContent = fmt(liveScans);
+  $('#cwR').textContent = fmt(t.threads || 0);
+  $('#cwB').textContent = fmt(t.running || 0);
+  $('#cwF').textContent = fmt(t.needsInput || 0);
+  const watched = AG[crawl.target] || AG[0];
+  const watchedLabel = watched.full || watched.role || watched.zh || 'T3';
+  $('#cwNow').innerHTML = `<b>${probe.u < 1 ? 'FLYING' : 'WATCHING'}</b>${watched.k} · ${liveClip(watchedLabel, 54)}`;
   $('#mOut').textContent = fmt(liveDone);
   $('#mLive').textContent = fmt(t.running || 0);
   $('#mTok').textContent = fmt(t.threads || 0);
 };
 
 /* Real pulses: a running thread receives a signal from its project cluster. */
+probeArrive = function () {
+  probe.dwell = 1.6 + Math.random() * 1.4;
+  liveScans += 1;
+  crawl.patrols = liveScans;
+  scanAt(crawl.target);
+};
+
 simStep = function (dt) {
   simT += dt;
   partStep(dt);
+  crawlerStep(dt);
   for (let i = signals.length - 1; i >= 0; i--) {
     const s = signals[i];
     s.u += dt / s.dur;
@@ -251,6 +310,17 @@ simStep = function (dt) {
     }
     if (s.u >= 1 + s.tr * s.gap) signals.splice(i, 1);
   }
+  // Roll the activity heatmap with real project/thread load.
+  for (let r = 0; r < 12; r++) heatCur[r] += dt * (TOKR[r + 1] || 80) * liveHeatLoad(r + 1);
+  if ((heatAcc += dt) >= HEAT_SLOT) {
+    heat.forEach((row, r) => {
+      row.push(clamp(heatCur[r] / ((TOKR[r + 1] || 80) * HEAT_SLOT), 0, 1.4));
+      row.shift();
+      heatCur[r] = 0;
+    });
+    heatAcc = 0;
+  }
+  if ((rateAcc += dt) >= 1) { rateBins.push(rateCur); rateBins.shift(); rateCur = 0; rateAcc = 0; }
   livePulseAcc += dt;
   if (livePulseAcc >= 1.25) {
     livePulseAcc = 0;

@@ -42,6 +42,15 @@ test('build injects the live themes and enabled-only navigation', async () => {
     assert.match(html, /data-act="zin"/);
     assert.match(html, /clamp\(cam\.zoom \/ 1\.32, \.30, 3\.2\)/);
     assert.match(html, /NEURAL CLUSTERS/);
+    assert.match(html, /SYNAPTIC ACTIVITY/);
+    assert.match(html, /id="heat"/);
+    assert.match(html, /id="spark"/);
+    assert.match(html, /id="cwP"/);
+    assert.doesNotMatch(html, /\.p-heat,\.p-crawl,#spark\{display:none/);
+    assert.match(html, /liveHeatLoad/);
+    assert.match(html, /liveSeedHeat/);
+    assert.match(html, /probeArrive = function/);
+    assert.match(html, /crawlerStep\(dt\)/);
     assert.match(html, /HQ · T3 Operations Office/);
     assert.match(html, /hqLive/);
     assert.match(html, /hqlDone/);
@@ -50,6 +59,11 @@ test('build injects the live themes and enabled-only navigation', async () => {
     assert.match(html, /DRG\.zoom = clamp\(DRG\.zoom \* Math\.exp\(e\.deltaY \* 0\.0012\), 0\.20, 1\.8\)/);
     assert.match(html, /disableVerticalSwipes/);
     assert.match(html, /host\.__panBy/);
+    assert.match(html, /if \(k === "dp" && !fromTour\) snapCam\(\);/);
+    assert.match(html, /if \(deptRoom\) return null;/);
+    assert.match(html, /function onPick\(pk\) \{ if \(!pk\) return; if \(view === 1\) view = 0; if \(pk\.p\) personAct\(pk\.p\); else if \(pk\.chief\) openTask\(\); else if \(pk\.r !== undefined\) roomAct\(pk\.r\); syncButtons\(\); \}/);
+    assert.doesNotMatch(html, /else if \(pk\.d !== undefined\) goView\("dp", pk\.d\)/);
+    assert.doesNotMatch(html, /best = \{ d: k, dd: r\[4\] \}/);
     assert.match(html, /TWO-FINGER ZOOM \/ ROTATE/);
     assert.match(html, /hq-worker/);
     assert.match(html, /host\.__rotateBy/);

@@ -795,7 +795,7 @@ function renderHeat(){
   x.strokeRect(lw + HEATN * cw + .5, .5, cw - 1.5, 12 * rh - 1);
   x.font = `500 8.5px ${MONO}`; x.fillStyle = '#6b7685'; x.textAlign = 'left';
   x.fillText('-30s', lw, h - 8); x.textAlign = 'right'; x.fillStyle = '#a6f1ff'; x.fillText('NOW', w - 6, h - 8); x.textAlign = 'left';
-  x.fillStyle = '#6b7685'; x.fillText('token / 满速', lw + cw * 4, h - 8);
+  x.fillStyle = '#6b7685'; x.fillText('activity', lw + cw * 4, h - 8);
 }
 function renderSpark(){
   const [w, h] = sparkWH, x = sparkX, n = rateBins.length, mx = Math.max(6, ...rateBins);

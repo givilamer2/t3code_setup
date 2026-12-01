@@ -149,7 +149,6 @@
 .m-wm{margin-top:6px;font-family:var(--display);font-size:8px;letter-spacing:.3em;color:var(--dim);text-align:center}
 .glfail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:340px;text-align:center;font-family:var(--cjk);font-size:13px;line-height:1.7;color:var(--ink2);border:1px solid var(--hair2);padding:14px 18px;background:rgba(4,7,13,.85)}
 @media (prefers-reduced-motion:reduce){.conn path{animation:none}.cl .bar i{transition:none}}
-.p-heat,.p-crawl,#spark{display:none!important}.p-feed{flex:1}
 </style>
 
 <canvas class="gl" id="gl" aria-label="Live T3 neural ring. Drag to orbit, pinch or use + and − to zoom, click a cluster to focus."></canvas>
@@ -186,8 +185,8 @@
 
   <div class="rc">
   <article class="pnl p-heat">
-   <div class="sec-h"><h2>SYNAPTIC ACTIVITY</h2><span>LIVE</span></div>
-   <div class="heat"><canvas id="heat" aria-label="每个智能体最近 30 秒的 token 消耗热力格"></canvas></div>
+   <div class="sec-h"><h2>SYNAPTIC ACTIVITY</h2><span>30S · THREAD LOAD</span></div>
+   <div class="heat"><canvas id="heat" aria-label="Recent 30-second activity for each live T3 project and thread"></canvas></div>
   </article>
   <article class="pnl p-feed">
    <div class="sec-h"><h2>LIVE FEED</h2><span id="feedMeta">T3 THREADS</span></div>
@@ -195,14 +194,14 @@
   </article>
   <article class="pnl p-crawl">
    <div class="sec-h"><h2>CRAWLER</h2><span>WATCH</span></div>
-   <div class="cw"><div><span>巡检</span><b class="cy" id="cwP">0</b></div><div><span>读文档</span><b id="cwR">0</b></div><div><span>抓 BUG</span><b class="rd" id="cwB">0</b></div><div><span>审校打回</span><b id="cwF">0</b></div></div>
+   <div class="cw"><div><span>SCANS</span><b class="cy" id="cwP">0</b></div><div><span>THREADS</span><b id="cwR">0</b></div><div><span>RUNNING</span><b id="cwB">0</b></div><div><span>NEEDS YOU</span><b class="rd" id="cwF">0</b></div></div>
    <div class="cw-now" id="cwNow">—</div>
   </article>
   </div>
 
   <section class="bs">
-   <div class="bc"><span class="l">PROJECTS</span><span class="v" id="bTopo">0<small>突触</small></span><span class="s" id="bTopoS">—</span></div>
-   <div class="bc"><span class="l">RUNNING</span><span class="v" id="bRate">0<small>次/秒</small></span><span class="s" id="bRateS">—</span><canvas class="spark" id="spark" aria-label="最近 60 秒每秒脉冲数"></canvas></div>
+   <div class="bc"><span class="l">PROJECTS</span><span class="v" id="bTopo">0<small>projects</small></span><span class="s" id="bTopoS">—</span></div>
+   <div class="bc"><span class="l">RUNNING</span><span class="v" id="bRate">0<small>active</small></span><span class="s" id="bRateS">—</span><canvas class="spark" id="spark" aria-label="Live T3 pulse rate over the last 60 seconds"></canvas></div>
    <div class="bc big"><span class="l">COMPLETED</span><span class="v" id="bOut">0</span><span class="s" id="bOutS">—</span><span class="prog"><i id="bOutBar"></i></span></div>
    <div class="bc"><span class="l">NEEDS YOU</span><span class="v" id="bPass">—</span><span class="s" id="bPassS">—</span></div>
    <div class="bc"><span class="l">THREADS</span><span class="v" id="bTok">0</span><span class="s" id="bTokS">—</span></div>
