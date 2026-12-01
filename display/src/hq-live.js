@@ -228,9 +228,10 @@
     sr.getElementById('hqlZoomIn').addEventListener('click', () => zoomBy(-500));
     sr.getElementById('hqlZoomOut').addEventListener('click', () => zoomBy(500));
 
-    // One-finger drag pans the office camera. Two-finger pinches zoom and
-    // twists rotate. The original canvas orbit is suppressed so gestures do
-    // not fight each other; a tap with no movement still selects a worker.
+    // Touch only: one-finger drag pans the office camera, while two-finger
+    // pinches zoom and twist to rotate. Mouse/pen stay on the office's native
+    // drag-orbit + wheel-zoom path so a desktop drag cannot grab the scene or
+    // leave the original canvas stuck in its dragging state.
     if (glc) {
       let touchPointers = 0, pinching = false;
       let panPointer = null, panMoved = false, panSX = 0, panSY = 0, panLX = 0, panLY = 0;
@@ -244,14 +245,13 @@
       const host = sr.host;
 
       sr.addEventListener('pointerdown', e => {
-        if (e.pointerType === 'touch') {
-          touchPointers++;
-          if (touchPointers >= 2) {
-            pinching = true;
-            panPointer = null;
-            e.stopImmediatePropagation();
-            return;
-          }
+        if (e.pointerType !== 'touch') return;
+        touchPointers++;
+        if (touchPointers >= 2) {
+          pinching = true;
+          panPointer = null;
+          e.stopImmediatePropagation();
+          return;
         }
         if (pinching) return;
         panPointer = e.pointerId;
@@ -261,12 +261,13 @@
       }, true);
 
       sr.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch' && pinching) {
+        if (e.pointerType !== 'touch') return;
+        if (pinching) {
           e.stopImmediatePropagation();
           return;
         }
         if (panPointer === null || e.pointerId !== panPointer) return;
-        // Never let the original orbit handler see a one-finger drag.
+        // Never let the original orbit handler see a one-finger touch drag.
         e.stopImmediatePropagation();
         const dx = e.clientX - panLX, dy = e.clientY - panLY;
         panLX = e.clientX; panLY = e.clientY;
