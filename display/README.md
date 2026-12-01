@@ -61,7 +61,9 @@ The original upstream **NEURAL RING** (WebGL / three.js) is kept and patched
 rather than replaced. Its simulated task engine is disabled; a read-only
 adapter feeds it `GET /api/snapshot` every 6 seconds. The right column keeps
 the original activity heatmap, feed, crawler panel, and pulse sparkline; their
-values come from live project/thread load and signal flow. One-finger drag orbits,
+values come from live project/thread load and signal flow. A running session
+lights up as a pulse travels from the T3 core to the session, then onward to the
+session's project. One-finger drag orbits,
 pinch or the `+`/`−` buttons zoom, the mouse wheel zooms on desktop, and the
 NEXT button switches pages. All labels and statuses are English.
 

@@ -51,6 +51,9 @@ test('build injects the live themes and enabled-only navigation', async () => {
     assert.match(html, /liveSeedHeat/);
     assert.match(html, /probeArrive = function/);
     assert.match(html, /crawlerStep\(dt\)/);
+    assert.match(html, /sendSignal\(0, slot, liveStatus\(thread\)\.color, \(\) => \{/);
+    assert.match(html, /sendSignal\(slot, liveProject, AG\[liveProject\]\.col, null, 'live'\)/);
+    assert.doesNotMatch(html, /sendSignal\(from, slot/);
     assert.match(html, /HQ · T3 Operations Office/);
     assert.match(html, /hqLive/);
     assert.match(html, /hqlDone/);

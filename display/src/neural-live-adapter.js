@@ -326,8 +326,14 @@ simStep = function (dt) {
     livePulseAcc = 0;
     for (const [slot, thread] of liveThreads) {
       if (thread.status !== 'running') continue;
-      const from = liveProjects.get(thread.projectId) || 0;
-      if (from !== slot) sendSignal(from, slot, liveStatus(thread).color, null, 'live');
+      sendSignal(0, slot, liveStatus(thread).color, () => {
+        // Hand the pulse onward only after it reaches the session, so the
+        // light visibly travels T3 (centre) -> session -> project.
+        const liveProject = liveProjects.get(thread.projectId);
+        if (liveProject !== undefined && liveProject !== slot) {
+          sendSignal(slot, liveProject, AG[liveProject].col, null, 'live');
+        }
+      }, 'live');
     }
   }
 };
