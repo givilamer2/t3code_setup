@@ -37,6 +37,11 @@ See [`setup.md`](./setup.md) for the full step-by-step chatlog from setting up, 
 │   ├── gnutls-tls12.cfg                # /opt/ntnu-vpn/gnutls-tls12.cfg (optional GnuTLS TLS 1.2 fallback)
 │   ├── ntnu_vpn.py                     # /opt/ntnu-vpn/ntnu_vpn.py -> symlinked to /usr/local/bin/ntnu-vpn
 │   └── requirements.txt                # Lean venv packages (~9.9 MB total): vpn-slice, requests, websockets
+├── display/                            # T3 tactical board (agent-display LIVE/SYS/NEURAL/HQ themes, Telegram Mini App)
+│   ├── lib/                            # T3 MCP snapshot + VM telemetry clients
+│   ├── src/                            # Live theme sources and adapters
+│   ├── server.mjs                      # 127.0.0.1:8787, /api/snapshot, token-gated Mini App
+│   └── scripts/                        # build, init, tunnel, install-service
 ├── system/
 │   ├── 99-no-recommends                # /etc/apt/apt.conf.d/99-no-recommends
 │   ├── 99-ntnu-vpn-pbr.conf            # /etc/sysctl.d/99-ntnu-vpn-pbr.conf (loose RPF for split-tunnel SSH)
@@ -44,6 +49,32 @@ See [`setup.md`](./setup.md) for the full step-by-step chatlog from setting up, 
 ├── README.md
 └── setup.md                            # Complete conversation log from the initial VM setup
 ```
+
+## T3 tactical board (Telegram Mini App)
+
+[`display/`](./display/README.md) runs the
+[agent-display](https://github.com/cyberdaddyleo/agent-display) shell as a
+read-only T3 tactical board on `127.0.0.1:8787`:
+
+- **LIVE** — linked T3 environments, projects, threads, running/waiting/done states, pending requests, PR counts.
+- **SYS** — live CPU, memory, disk, network, load, processes, and user services.
+- **NEURAL** — the upstream three.js neural ring fed by real T3 projects and threads.
+- **HQ** — the original 3D office scene with a live T3 projects/threads overlay.
+
+`T` cycles `LIVE → SYS → NEURAL → HQ`; direct hashes are `#live`, `#sys`,
+`#neural`, and `#hq`. The board is token-gated and can be exposed as a
+Telegram Mini App through a Cloudflare tunnel.
+
+```bash
+cd display
+npm run build                          # bundle into dist/index.html
+node scripts/init.mjs                  # resolve T3 MCP env, write ~/.config/agent-display/env
+bash scripts/install-service.sh        # agent-display, tunnel, and daily token-refresh units
+```
+
+The installer starts the board on `127.0.0.1:8787` and writes the public Mini
+App URL to `~/.local/state/agent-display/public-url.json`. The board never
+sends messages, approves requests, or changes T3 settings.
 
 ## Quick Reproduction Notes (Fresh Debian 13 / Ubuntu VM)
 
