@@ -210,7 +210,7 @@
     wrap.innerHTML = HTML.trim();
     sr.appendChild(wrap.firstElementChild);
     const gl = sr.getElementById('gl');
-    if (gl) gl.setAttribute('aria-label', 'T3 operations office. Drag with one finger to pan, pinch and twist with two fingers to zoom and rotate, or scroll to zoom. Use the NEXT button to switch pages.');
+    if (gl) gl.setAttribute('aria-label', 'T3 operations office. One-finger drag pans; two fingers pinch and rotate. On desktop, drag to orbit and Shift+drag to pan; scroll to zoom. Use the NEXT button to switch pages.');
     const btn = sr.getElementById('hqlThemes');
     btn.addEventListener('click', () => {
       const pick = sr.querySelector('[data-series-pick]');
@@ -228,13 +228,21 @@
     sr.getElementById('hqlZoomIn').addEventListener('click', () => zoomBy(-500));
     sr.getElementById('hqlZoomOut').addEventListener('click', () => zoomBy(500));
 
-    // Touch only: one-finger drag pans the office camera, while two-finger
-    // pinches zoom and twist to rotate. Mouse/pen stay on the office's native
-    // drag-orbit + wheel-zoom path so a desktop drag cannot grab the scene or
-    // leave the original canvas stuck in its dragging state.
+    // Touch: one-finger drag pans, two-finger pinch zooms and twists rotate.
+    // Desktop: a plain mouse/pen drag stays on the office's native drag-orbit
+    // path, while Shift+left-drag pans. The Shift path stops propagation before
+    // the native orbit handler starts, so releasing outside the canvas cannot
+    // leave it stuck in its dragging state (the earlier sticky-pan bug).
     if (glc) {
+      if (sr.__hqPanAbort) sr.__hqPanAbort.abort();
+      const panAbort = new AbortController();
+      sr.__hqPanAbort = panAbort;
+      const capture = {capture: true, signal: panAbort.signal};
+      const capturePassive = {capture: true, passive: true, signal: panAbort.signal};
+      const captureActive = {capture: true, passive: false, signal: panAbort.signal};
       let touchPointers = 0, pinching = false;
       let panPointer = null, panMoved = false, panSX = 0, panSY = 0, panLX = 0, panLY = 0;
+      let panDesktopShift = false;
       let pinchDist = 0, pinchAngle = 0;
       const dist = e => e.touches.length >= 2
         ? Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY)
@@ -244,8 +252,31 @@
         : 0;
       const host = sr.host;
 
+      const finishDesktopPan = () => {
+        if (!panDesktopShift) return;
+        const pointerId = panPointer;
+        panDesktopShift = false;
+        panPointer = null;
+        panMoved = false;
+        glc.classList.remove('drag');
+        if (pointerId !== null) {
+          try { if (glc.hasPointerCapture(pointerId)) glc.releasePointerCapture(pointerId); } catch (err) {}
+        }
+      };
+
       sr.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'touch') return;
+        if (e.pointerType === 'mouse' && e.button === 0 && e.shiftKey && !pinching && !panDesktopShift) {
+          panPointer = e.pointerId;
+          panMoved = false;
+          panDesktopShift = true;
+          panSX = panLX = e.clientX;
+          panSY = panLY = e.clientY;
+          try { glc.setPointerCapture(e.pointerId); } catch (err) {}
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          return;
+        }
+        if (e.pointerType !== 'touch' || panDesktopShift) return;
         touchPointers++;
         if (touchPointers >= 2) {
           pinching = true;
@@ -258,29 +289,33 @@
         panMoved = false;
         panSX = panLX = e.clientX;
         panSY = panLY = e.clientY;
-      }, true);
+      }, capture);
 
       sr.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'touch') return;
-        if (pinching) {
+        if (panDesktopShift) {
+          if (e.pointerType !== 'mouse' || e.pointerId !== panPointer) return;
           e.stopImmediatePropagation();
-          return;
+          e.preventDefault();
+        } else {
+          if (e.pointerType !== 'touch') return;
+          if (pinching) {
+            e.stopImmediatePropagation();
+            return;
+          }
+          if (panPointer === null || e.pointerId !== panPointer) return;
+          e.stopImmediatePropagation();
         }
-        if (panPointer === null || e.pointerId !== panPointer) return;
-        // Never let the original orbit handler see a one-finger touch drag.
-        e.stopImmediatePropagation();
         const dx = e.clientX - panLX, dy = e.clientY - panLY;
         panLX = e.clientX; panLY = e.clientY;
         if (!panMoved && Math.abs(e.clientX - panSX) + Math.abs(e.clientY - panSY) > 2) panMoved = true;
         if (panMoved && host && typeof host.__panBy === 'function') host.__panBy(dx, dy);
-      }, true);
+      }, capture);
 
-      const release = e => {
-        if (e.pointerType === 'touch') {
-          touchPointers = Math.max(0, touchPointers - 1);
-          if (pinching) e.stopImmediatePropagation();
-          if (touchPointers === 0) pinching = false;
-        }
+      const releaseTouch = e => {
+        if (e.pointerType !== 'touch') return;
+        touchPointers = Math.max(0, touchPointers - 1);
+        if (pinching) e.stopImmediatePropagation();
+        if (touchPointers === 0) pinching = false;
         if (panPointer !== null && e.pointerId === panPointer) {
           if (panMoved) {
             e.stopImmediatePropagation();
@@ -290,13 +325,23 @@
           panMoved = false;
         }
       };
-      sr.addEventListener('pointerup', release, true);
-      sr.addEventListener('pointercancel', release, true);
+      const releaseDesktop = e => {
+        if (!panDesktopShift || e.pointerType !== 'mouse' || e.pointerId !== panPointer) return;
+        if (panMoved) e.stopImmediatePropagation();
+        finishDesktopPan();
+      };
+      sr.addEventListener('pointerup', releaseTouch, capture);
+      sr.addEventListener('pointercancel', releaseTouch, capture);
+      sr.addEventListener('pointerup', releaseDesktop, capture);
+      sr.addEventListener('pointercancel', releaseDesktop, capture);
+      window.addEventListener('pointerup', releaseDesktop, capture);
+      window.addEventListener('pointercancel', releaseDesktop, capture);
+      window.addEventListener('blur', finishDesktopPan, {signal: panAbort.signal});
 
       glc.addEventListener('touchstart', e => {
         pinchDist = e.touches.length >= 2 ? dist(e) : 0;
         pinchAngle = e.touches.length >= 2 ? angle(e) : 0;
-      }, {passive: true, capture: true});
+      }, capturePassive);
 
       glc.addEventListener('touchmove', e => {
         if (e.touches.length < 2) { pinchDist = 0; return; }
@@ -315,12 +360,12 @@
         }
         pinchDist = nextDist;
         pinchAngle = nextAngle;
-      }, {passive: false, capture: true});
+      }, captureActive);
 
       glc.addEventListener('touchend', e => {
         if (e.touches.length < 2) { pinchDist = 0; pinchAngle = 0; }
-      }, {passive: true, capture: true});
-      glc.addEventListener('touchcancel', () => { pinchDist = 0; pinchAngle = 0; }, {passive: true, capture: true});
+      }, capturePassive);
+      glc.addEventListener('touchcancel', () => { pinchDist = 0; pinchAngle = 0; }, capturePassive);
     }
     activeRoot = sr;
     render(sr);

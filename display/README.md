@@ -63,9 +63,8 @@ adapter feeds it `GET /api/snapshot` every 6 seconds. The right column keeps
 the original activity heatmap, feed, crawler panel, and pulse sparkline; their
 values come from live project/thread load and signal flow. A running session
 lights up as a pulse travels from the T3 core to the session, then onward to the
-session's project. One-finger drag orbits,
-pinch or the `+`/`−` buttons zoom, the mouse wheel zooms on desktop, and the
-NEXT button switches pages. All labels and statuses are English.
+session's project. One-finger drag pans, pinch or the `+`/`−` buttons zoom, the
+mouse wheel zooms on desktop, and the NEXT button switches pages. All labels and statuses are English.
 
 ## What HQ shows
 
@@ -76,7 +75,7 @@ NEXT button switches pages. All labels and statuses are English.
 | Project chips | `t3_project_list`, with real thread and active counts |
 | NOW line | The highest-priority real running or waiting T3 thread |
 | Data refresh | `GET /api/snapshot` every ~6 seconds |
-| Controls | One-finger drag to pan, two-finger pinch to zoom and twist to rotate, mouse drag to orbit, wheel to zoom, `+` / `−` to zoom, NEXT to change pages |
+| Controls | One-finger drag to pan, two-finger pinch to zoom and twist to rotate, mouse drag to orbit, Shift+drag to pan, wheel to zoom, `+` / `−` to zoom, NEXT to change pages |
 | Worker tap | Opens the HQ staff info card; it does not move the camera. The office staff are scene characters, not T3 threads. |
 | Room tap | Department rooms are decorative: no selection, camera move, or navigation. The automatic tour still visits departments and animates normally. |
 
