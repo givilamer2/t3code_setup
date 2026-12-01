@@ -265,7 +265,11 @@
       };
 
       sr.addEventListener('pointerdown', e => {
-        if (e.pointerType === 'mouse' && e.button === 0 && e.shiftKey && !pinching && !panDesktopShift) {
+        if (panDesktopShift) {
+          e.stopImmediatePropagation();
+          return;
+        }
+        if (e.pointerType === 'mouse' && e.button === 0 && e.shiftKey && !pinching && panPointer === null) {
           panPointer = e.pointerId;
           panMoved = false;
           panDesktopShift = true;

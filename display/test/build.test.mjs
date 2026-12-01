@@ -61,7 +61,7 @@ test('build injects the live themes and enabled-only navigation', async () => {
     assert.match(html, /pinchDist/);
     assert.match(html, /if \(e\.pointerType !== 'touch' \|\| panDesktopShift\) return;/);
     assert.match(html, /while Shift\+left-drag pans/);
-    assert.match(html, /e\.shiftKey && !pinching && !panDesktopShift/);
+    assert.match(html, /e\.shiftKey && !pinching && panPointer === null/);
     assert.match(html, /panDesktopShift/);
     assert.match(html, /DRG\.zoom = clamp\(DRG\.zoom \* Math\.exp\(e\.deltaY \* 0\.0012\), 0\.20, 1\.8\)/);
     assert.match(html, /disableVerticalSwipes/);
